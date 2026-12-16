@@ -1,0 +1,111 @@
+---
+import { Icon } from "astro-icon/components";
+import { navBarConfig, siteConfig } from "../config";
+import { LinkPresets } from "../constants/link-presets";
+import { url } from "../utils/url-utils";
+import Search from "./Search.svelte";
+import DisplaySettings from "./widget/DisplaySettings.svelte";
+
+const links = navBarConfig.links.map((item) =>
+	typeof item === "number" ? LinkPresets[item] : item,
+);
+---
+<div class="notes-toolbar card-base relative flex items-center justify-between mb-4 px-3 py-2 z-10 !overflow-visible">
+	<nav class="flex gap-1" aria-label="笔记导航">
+		{links.map((link) => (
+			<a class="btn-plain rounded-lg h-11 px-3 font-bold"
+				href={link.external ? link.url : url(link.url)}
+				target={link.external ? "_blank" : undefined}>{link.name}</a>
+		))}
+	</nav>
+	<div class="flex items-center">
+		<Search client:only="svelte" />
+		{!siteConfig.themeColor.fixed && (
+			<>
+				<button aria-label="主题色" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
+					<Icon name="material-symbols:palette-outline" class="text-[1.25rem]" />
+				</button>
+				<DisplaySettings client:only="svelte" />
+			</>
+		)}
+	</div>
+</div>
+<style>
+	.notes-toolbar a[aria-current] {
+		background: var(--btn-plain-bg-hover);
+		color: var(--link);
+	}
+	.notes-toolbar :global(.float-panel) { top: calc(100% + 0.5rem); }
+	.notes-toolbar :global(#display-setting) { max-width: calc(100% - 2rem); }
+	@media (max-width: 380px) {
+		.notes-toolbar a { padding-inline: 0.5rem; }
+	}
+</style>
+
+<!-- Swup preserves the toolbar across note views. Register its listeners only once. -->
+<script is:inline type="module" data-swup-ignore-script>
+	const bar = document.querySelector(".notes-toolbar");
+	function updateLinks() {
+		for (const link of bar.querySelectorAll("nav a")) {
+			if (location.pathname.startsWith(link.pathname)) link.setAttribute("aria-current", "page");
+			else link.removeAttribute("aria-current");
+		}
+	}
+
+	function closePanels() {
+		for (const panel of bar.querySelectorAll(".float-panel")) panel.classList.add("float-panel-closed");
+	}
+
+	document.addEventListener("click", (event) => {
+		if (!(event.target instanceof Element)) return;
+		const settings = document.getElementById("display-setting");
+		if (event.target.closest("#display-settings-switch")) settings?.classList.toggle("float-panel-closed");
+		else if (!event.target.closest("#display-setting")) settings?.classList.add("float-panel-closed");
+		if (!event.target.closest("#search-panel, #search-bar, #search-switch")) {
+			document.getElementById("search-panel")?.classList.add("float-panel-closed");
+		}
+	});
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape") closePanels();
+	});
+
+	updateLinks();
+	document.addEventListener("astro:before-swap", closePanels);
+	document.addEventListener("astro:page-load", updateLinks);
+</script>
+
+{import.meta.env.PROD && <script is:inline data-swup-ignore-script define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
+async function loadPagefind() {
+    try {
+        const response = await fetch(scriptUrl, { method: 'HEAD' });
+        if (!response.ok) {
+            throw new Error(`Pagefind script not found: ${response.status}`);
+        }
+
+        const pagefind = await import(scriptUrl);
+
+        await pagefind.options({
+            excerptLength: 20
+        });
+
+        window.pagefind = pagefind;
+
+        document.dispatchEvent(new CustomEvent('pagefindready'));
+        console.log('Pagefind loaded and initialized successfully, event dispatched.');
+    } catch (error) {
+        console.error('Failed to load Pagefind:', error);
+        window.pagefind = {
+            search: () => Promise.resolve({ results: [] }),
+            options: () => Promise.resolve(),
+        };
+        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
+        console.log('Pagefind load error, event dispatched.');
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadPagefind);
+} else {
+    loadPagefind();
+}
+</script>}

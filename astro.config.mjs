@@ -26,9 +26,14 @@ import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-cop
 
 // https://astro.build/config
 export default defineConfig({
-	site: "https://steamboat016.github.io/",
+	site: "https://jianxinhuang016.github.io/",
 	base: "/",
 	trailingSlash: "always",
+	// Preserve bookmarks to the original blog's numbered pages.
+	redirects: {
+		"/2/": "/notes/2/",
+		"/3/": "/notes/3/",
+	},
 	integrations: [
 		tailwind({
 			nesting: true,
@@ -39,7 +44,12 @@ export default defineConfig({
 			// the default value `transition-` cause transition delay
 			// when the Tailwind class `transition-all` is used
 			containers: ["main", "#toc"],
-			smoothScrolling: true,
+			smoothScrolling: {
+				offset: () =>
+					Number.parseFloat(
+						getComputedStyle(document.documentElement).scrollPaddingTop,
+					) || 0,
+			},
 			cache: true,
 			preload: true,
 			accessibility: true,

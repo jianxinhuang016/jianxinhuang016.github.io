@@ -1,0 +1,34 @@
+---
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource/roboto/700.css";
+import { url } from "@utils/url-utils";
+import { siteConfig } from "@/config";
+import { DEFAULT_THEME, PAGE_WIDTH } from "@/constants/constants";
+import { defaultFavicons } from "@/constants/icon";
+import "../styles/variables.styl";
+import "../styles/main.css";
+
+const favicons = siteConfig.favicon.length
+	? siteConfig.favicon
+	: defaultFavicons;
+const hue = siteConfig.themeColor.hue;
+---
+
+{favicons.map((icon) => (
+	<link rel="icon" href={icon.src.startsWith("/") ? url(icon.src) : icon.src}
+		sizes={icon.sizes} media={icon.theme && `(prefers-color-scheme: ${icon.theme})`} />
+))}
+<style is:inline set:html={`:root { --hue: ${hue}; --page-width: ${PAGE_WIDTH}rem; }`}></style>
+<!-- Apply the same saved colors on both layouts before the first paint. -->
+<script is:inline define:vars={{ DEFAULT_THEME, hue }}>
+	let theme = DEFAULT_THEME;
+	let color = hue;
+	try {
+		theme = localStorage.getItem("theme") || theme;
+		color = localStorage.getItem("hue") || color;
+	} catch {}
+	document.documentElement.classList.toggle("dark", theme === "dark" ||
+		(theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches));
+	document.documentElement.style.setProperty("--hue", color);
+</script>

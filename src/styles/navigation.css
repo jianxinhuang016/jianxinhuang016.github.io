@@ -1,0 +1,92 @@
+html {
+	--header: 4.5rem;
+	--banner: clamp(12rem, 25vh, 16rem);
+	--text: rgb(0 0 0 / 75%);
+	--link: oklch(0.49 0.14 var(--hue));
+	background: var(--page-bg);
+	scroll-padding-top: calc(var(--header) + 1rem);
+}
+
+html.dark {
+	--text: rgb(255 255 255 / 79%);
+	--link: var(--primary);
+	color-scheme: dark;
+}
+
+.wrap { width: min(var(--page-width), 100%); margin-inline: auto; padding-inline: 1rem; }
+.page-content { position: relative; margin-top: 1rem; }
+.site-banner ~ .page-content { margin-top: calc(var(--banner) - var(--header) - 3.5rem); }
+
+.site-banner {
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--banner);
+	pointer-events: none;
+}
+.site-banner::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgb(11 23 42 / 15%);
+}
+
+.masthead { position: sticky; top: 0; z-index: 50; line-height: 1.7; }
+.masthead nav, .sections, .tools, .masthead :where(a, .language) {
+	display: flex;
+	align-items: center;
+}
+
+.masthead nav {
+	height: var(--header);
+	padding: 0 1.5rem;
+	overflow: visible;
+	justify-content: space-between;
+	border-radius: 0 0 var(--radius-large) var(--radius-large);
+	box-shadow: 0 2px 6px rgb(0 0 0 / 4%);
+}
+
+.masthead :where(a, .language) {
+	height: 2.75rem;
+	padding: 0 clamp(0.6rem, 1.25vw, 1.2rem);
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--text);
+	border-radius: 0.5rem;
+	gap: 0.4rem;
+}
+
+.masthead :where(a, .language):hover, .sections [aria-current] {
+	background: var(--btn-plain-bg-hover);
+	color: var(--link);
+}
+
+.masthead .name { color: var(--link); font-size: 1.13rem; padding-inline: 0.75rem; }
+.masthead .language [data-icon] { width: 1.25em; height: 1.25em; flex: none; }
+.masthead .language { padding-inline: 0.65rem; font-size: 0.94rem; }
+.tools astro-island { display: block; min-width: 2.75rem; }
+
+@media (max-width: 980px) {
+	.wrap { max-width: 50rem; }
+	.masthead nav { padding: 0 0.6rem; }
+	.masthead a { padding-inline: 0.55rem; }
+}
+
+@media (max-width: 800px) {
+	html { --header: 6.1rem; --banner: 12.5rem; }
+	.wrap { padding-inline: 0.75rem; }
+	.masthead nav { flex-wrap: wrap; padding: 0 0.7rem 0.5rem; }
+	.masthead .name { font-size: 1rem; padding-inline: 0.45rem; }
+	.masthead .language { font-size: 0.87rem; }
+	.sections { order: 3; justify-content: space-between; width: 100%; }
+	.sections a { height: 2.35rem; font-size: clamp(0.8rem, 3.5vw, 0.94rem); padding: 0 0.36rem; }
+}
+
+@media (max-width: 389px) {
+	.sections a { padding: 0 0.18rem; }
+	.sections a:lang(zh) { font-size: 3.45vw; }
+}
+
+@media print {
+	.masthead, .site-banner { display: none; }
+	.page-content, .site-banner ~ .page-content { margin: 0; width: 100%; }
+}

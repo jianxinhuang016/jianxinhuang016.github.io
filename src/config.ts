@@ -41,9 +41,8 @@ export const siteConfig: SiteConfig = {
 
 export const navBarConfig: NavBarConfig = {
 	links: [
-		LinkPreset.Home,
+		{ name: "全部笔记", url: "/notes/" },
 		LinkPreset.Archive,
-		LinkPreset.About,
 		// {
 		// 	name: "知乎",
 		// 	url: "https://www.zhihu.com/people/code000-86", // Internal links should not include the base path, as it is automatically added

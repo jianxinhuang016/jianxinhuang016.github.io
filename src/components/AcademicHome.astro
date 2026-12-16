@@ -1,0 +1,184 @@
+---
+import Navbar from "@components/Navbar.astro";
+import SiteTheme from "@components/SiteTheme.astro";
+import { url } from "@utils/url-utils";
+import { getImage } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import portraitSource from "@/assets/images/jianxin-huang-anime-smile.png";
+import { profileConfig } from "@/config";
+import {
+	advisorUrl,
+	email,
+	papers,
+	sections as sectionLabels,
+} from "@/data/academic";
+import "../styles/academic.css";
+
+interface Props {
+	lang: "en" | "zh";
+}
+
+const { lang } = Astro.props;
+const portrait = await getImage({
+	src: portraitSource,
+	width: 540,
+	format: "webp",
+	quality: 90,
+	priority: true,
+});
+const zh = lang === "zh";
+const title = zh ? "黄健鑫 | 南京大学" : "Jianxin Huang | Nanjing University";
+const description = zh
+	? "黄健鑫，南京大学智能科学与技术学院本科生，研究如何通过技能使用和强化学习等方法构建更强的智能体。"
+	: "Jianxin Huang, undergraduate at Nanjing University. Building more capable AI agents through skill use, reinforcement learning and other approaches.";
+const sections = sectionLabels[lang];
+const university = zh ? "南京大学" : "Nanjing University";
+const school = zh
+	? "智能科学与技术学院"
+	: "School of Intelligence Science and Technology";
+const advisor = zh ? "范琦老师" : "Prof. Qi Fan";
+const github = profileConfig.links.find((link) => link.name === "GitHub");
+const zhihu = profileConfig.links.find((link) => link.name === "知乎");
+const bilibili = profileConfig.links.find((link) => link.name === "Bilibili");
+---
+
+<!DOCTYPE html>
+<html lang={zh ? "zh-CN" : "en"}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content="Jianxin Huang" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="profile" />
+		<meta property="og:url" content={Astro.url} />
+		<meta property="og:image" content={new URL(portrait.src, Astro.site)} />
+		<SiteTheme />
+		<link rel="canonical" href={Astro.url} />
+		<link rel="alternate" hreflang="en" href={new URL(url("/"), Astro.site)} />
+		<link rel="alternate" hreflang="zh-CN" href={new URL(url("/zh/"), Astro.site)} />
+		<link rel="alternate" type="application/rss+xml" title="学习笔记" href={url("/rss.xml")} />
+	</head>
+	<body id="top" data-no-swup>
+		<Navbar lang={lang} />
+
+		<div class="wrap page-content columns">
+			<aside class="profile card-base" aria-label={zh ? "个人信息" : "Profile"}>
+				<img class="portrait" src={portrait.src} {...portrait.attributes} alt={zh ? "黄健鑫" : "Jianxin Huang"} />
+				<div class="identity">
+					<h1>{zh ? "黄健鑫" : "Jianxin Huang"}</h1>
+					<p class="other-name" lang={zh ? "en" : "zh-CN"}>{zh ? "Jianxin Huang" : "黄健鑫"}</p>
+					<p>{zh ? "本科生" : "Undergraduate Student"}</p>
+					<a href="https://www.nju.edu.cn/">{university}</a>
+				</div>
+				<ul class="contact">
+					<li><a href={`mailto:${email}`}><Icon name="material-symbols:mail-outline-rounded" />{email}</a></li>
+					{github && <li><a class="btn-regular" href={github.url}><Icon name={github.icon} />GitHub</a></li>}
+					{zhihu && <li><a class="btn-regular" href={zhihu.url}><Icon name={zhihu.icon} />{zh ? "知乎" : "Zhihu"}</a></li>}
+					{bilibili && <li><a class="btn-regular" href={bilibili.url}><Icon name={bilibili.icon} />{bilibili.name}</a></li>}
+				</ul>
+			</aside>
+
+			<main>
+				<section class="card-base" id="about">
+					<h2>{zh ? sections.about : "About Me"}</h2>
+					{zh ? (
+						<>
+							<p>我是黄健鑫，<a href="https://www.nju.edu.cn/">南京大学</a><a href="https://is.nju.edu.cn/">{school}</a> 2023 级本科生。我计划于 2027 年 9 月在本院攻读博士学位，师从<a href={advisorUrl}>{advisor}</a>。</p>
+							<p>我的研究目标是构建<strong>更强的智能体</strong>，目前探索的方法包括<strong>技能使用</strong>和<strong>强化学习</strong>。</p>
+						</>
+					) : (
+						<>
+							<p>I’m a final-year undergraduate in the <a href="https://is.nju.edu.cn/">{school}</a> at <a href="https://www.nju.edu.cn/">{university}</a>. I plan to start my Ph.D. here in September 2027 with <a href={advisorUrl}>{advisor}</a>.</p>
+							<p>My goal is to build <strong>more capable AI agents</strong>. I explore approaches such as <strong>skill use</strong> and <strong>reinforcement learning</strong> to help agents tackle more complex tasks.</p>
+						</>
+					)}
+				</section>
+
+				<section class="card-base" id="papers">
+					<h2>{zh ? sections.papers : "Selected Papers"}</h2>
+					{papers.map((paper) => (
+						<article class="paper">
+							<h3 lang="en"><a href={paper.href}>{paper.title}</a></h3>
+							<p class="authors" lang="en">
+								{paper.authors.map((name, i) => (
+									<>{i > 0 && ", "}{name === "Jianxin Huang" ? <strong>{name}</strong> : <span>{name}</span>}</>
+								))}
+							</p>
+							<div class="paper-links">
+								<a class="btn-regular" href={paper.href}>{paper.source}</a>
+								<details>
+									<summary class="btn-regular">
+										<span>{zh ? "查看摘要" : "Show summary"}</span>
+										<span>{zh ? "收起摘要" : "Hide summary"}</span>
+									</summary>
+									<p>{paper.summary[lang]}</p>
+								</details>
+							</div>
+						</article>
+					))}
+				</section>
+
+				<section class="card-base" id="education">
+					<h2>{sections.education}</h2>
+					<div class="degree">
+						<h3>{university}</h3>
+						<span>{zh ? "预计 2027 年 9 月入学" : "Expected start · Sep 2027"}</span>
+						<p>{zh ? "智能科学与技术学院，博士研究生" : `Ph.D. program, ${school}`}</p>
+						<p>{zh ? "导师 · " : "Advisor · "}<a href={advisorUrl}>{advisor}</a></p>
+					</div>
+					<div class="degree">
+						<h3>{university}</h3>
+						<span>{zh ? "2023 年 9 月至今" : "Sep 2023 – Present"}</span>
+						<p>{zh ? "智能科学与技术学院，本科生" : `Undergraduate, ${school}`}</p>
+						<p>{zh ? "平均学分绩 4.61 / 5，专业排名 8 / 151" : "GPA 4.61 / 5 · Ranked 8 of 151"}</p>
+					</div>
+				</section>
+
+				<section class="card-base" id="honors">
+					<h2>{zh ? sections.honors : "Honors & Awards"}</h2>
+					<ul class="honors">
+						<li><span>2025</span>{zh ? "南京大学人民奖学金一等奖" : "First-Class People’s Scholarship, Nanjing University"}</li>
+						<li><span>2025</span>{zh ? "美国大学生数学建模竞赛二等奖（Honorable Mention）" : "Honorable Mention, Mathematical Contest in Modeling (MCM)"}</li>
+						<li><span>2024</span>{zh ? "南京大学人民奖学金一等奖" : "First-Class People’s Scholarship, Nanjing University"}</li>
+					</ul>
+				</section>
+
+				<footer>
+					<span>© {new Date().getFullYear()} {zh ? "黄健鑫" : "Jianxin Huang"}</span>
+					<a href="#top">{zh ? "返回顶部" : "Back to top"}<Icon name="material-symbols:arrow-upward" /></a>
+				</footer>
+			</main>
+		</div>
+	</body>
+</html>
+
+<script>
+	const links = document.querySelectorAll<HTMLAnchorElement>('.sections a[href^="#"]');
+	const sections = document.querySelectorAll("main section");
+	const languageLink = document.querySelector<HTMLAnchorElement>(".language");
+	let active = "";
+	function updateSection() {
+		const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+		let current = atEnd && window.scrollY > 0 ? "honors" : "about";
+		for (const section of sections) {
+			const top = section.getBoundingClientRect().top;
+			if (!atEnd && top <= 150) current = section.id;
+			// Several anchors may share the last screen of a short page.
+			if (atEnd && top >= 0 && location.hash === `#${section.id}`) current = section.id;
+		}
+		if (active === current) return;
+		active = current;
+		for (const link of links) {
+			if (link.hash === `#${current}`) link.setAttribute("aria-current", "location");
+			else link.removeAttribute("aria-current");
+		}
+		if (languageLink) languageLink.hash = current === "about" ? "" : current;
+	}
+	updateSection();
+	window.addEventListener("scroll", updateSection, { passive: true });
+	window.addEventListener("hashchange", updateSection);
+	window.addEventListener("resize", updateSection);
+</script>
