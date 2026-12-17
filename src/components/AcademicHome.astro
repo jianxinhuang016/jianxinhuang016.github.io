@@ -37,9 +37,6 @@ const school = zh
 	? "智能科学与技术学院"
 	: "School of Intelligence Science and Technology";
 const advisor = zh ? "范琦老师" : "Prof. Qi Fan";
-const github = profileConfig.links.find((link) => link.name === "GitHub");
-const zhihu = profileConfig.links.find((link) => link.name === "知乎");
-const bilibili = profileConfig.links.find((link) => link.name === "Bilibili");
 ---
 
 <!DOCTYPE html>
@@ -75,9 +72,9 @@ const bilibili = profileConfig.links.find((link) => link.name === "Bilibili");
 				</div>
 				<ul class="contact">
 					<li><a href={`mailto:${email}`}><Icon name="material-symbols:mail-outline-rounded" />{email}</a></li>
-					{github && <li><a class="btn-regular" href={github.url}><Icon name={github.icon} />GitHub</a></li>}
-					{zhihu && <li><a class="btn-regular" href={zhihu.url}><Icon name={zhihu.icon} />{zh ? "知乎" : "Zhihu"}</a></li>}
-					{bilibili && <li><a class="btn-regular" href={bilibili.url}><Icon name={bilibili.icon} />{bilibili.name}</a></li>}
+					{profileConfig.links.map(({ name, nameEn, icon, url }) => (
+						<li><a class="btn-regular" href={url} rel="me"><Icon name={icon} />{zh ? name : nameEn ?? name}</a></li>
+					))}
 				</ul>
 			</aside>
 

@@ -57,7 +57,19 @@ export const profileConfig: ProfileConfig = {
 	bio: "南京大学 智能科学与技术 2023级在读本科生",
 	links: [
 		{
+			name: "GitHub",
+			icon: "fa6-brands:github",
+			url: "https://github.com/steamboat016",
+		},
+		{
+			name: "谷歌学术",
+			nameEn: "Google Scholar",
+			icon: "simple-icons:googlescholar",
+			url: "https://scholar.google.com/citations?user=8rB6bSkAAAAJ",
+		},
+		{
 			name: "知乎",
+			nameEn: "Zhihu",
 			icon: "simple-icons:zhihu",
 			url: "https://www.zhihu.com/people/code000-86",
 		},
@@ -68,13 +80,9 @@ export const profileConfig: ProfileConfig = {
 		},
 		{
 			name: "小红书",
+			nameEn: "RedNote",
 			icon: "simple-icons:xiaohongshu",
 			url: "https://www.xiaohongshu.com/user/profile/65f7cd3d000000000600ccce",
-		},
-		{
-			name: "GitHub",
-			icon: "fa6-brands:github",
-			url: "https://github.com/steamboat016",
 		},
 	],
 };
